@@ -1,82 +1,82 @@
 # Hash Cracker
 
-Herramienta de auditoría de contraseñas con interfaz gráfica. Permite probar la fortaleza de contraseñas mediante ataques de fuerza bruta usando CPU (Python) o GPU (hashcat).
+Password auditing tool with graphical interface. Test password strength through brute force attacks using CPU (Python) or GPU (hashcat).
 
-## Características
+## Features
 
-- **Dos motores de cracking:**
-  - Python (CPU) - Multiprocessing con todos los cores
-  - hashcat (GPU) - Aceleración por GPU (si está instalado)
+- **Two cracking engines:**
+  - Python (CPU) - Multiprocessing with all cores
+  - hashcat (GPU) - GPU acceleration (if installed)
 
-- **Algoritmos soportados:** MD5, SHA1, SHA256
+- **Supported algorithms:** MD5, SHA1, SHA256
 
-- **Charsets:** Todos los caracteres, alfanumérico, minúsculas, números
+- **Charsets:** All characters, alphanumeric, lowercase, digits
 
-- **Interfaz moderna:** Dark theme, gráfico de velocidad en tiempo real
+- **Modern UI:** Dark theme, real-time speed graph
 
-## Requisitos
+## Requirements
 
 - Python 3.10+
-- macOS (probado en Apple Silicon M3)
-- hashcat (opcional, para aceleración GPU)
+- macOS (tested on Apple Silicon M3)
+- hashcat (optional, for GPU acceleration)
 
-## Instalación
+## Installation
 
 ```bash
-# Clonar repositorio
-git clone https://github.com/tu-usuario/hash-cracker.git
+# Clone repository
+git clone https://github.com/your-username/hash-cracker.git
 cd hash-cracker
 
-# Crear entorno virtual
+# Create virtual environment
 python3 -m venv venv
 source venv/bin/activate
 
-# Instalar dependencias
+# Install dependencies
 pip install -r requirements.txt
 
-# Ejecutar
+# Run
 python main.py
 ```
 
-### Instalar hashcat (opcional)
+### Install hashcat (optional)
 
 ```bash
 brew install hashcat
 ```
 
-## Uso
+## Usage
 
-1. Introduce una contraseña para probar su fortaleza
-2. Selecciona algoritmo (MD5, SHA1, SHA256)
-3. Selecciona charset
-4. Elige motor (GPU o CPU)
-5. Click en "Crackear"
+1. Enter a password to test its strength
+2. Select algorithm (MD5, SHA1, SHA256)
+3. Select charset
+4. Choose engine (GPU or CPU)
+5. Click "Crack"
 
-La app generará el hash de tu contraseña y luego intentará crackearlo mediante fuerza bruta, mostrando el tiempo y velocidad necesarios.
+The app will generate the hash and attempt to crack it via brute force, showing the time and speed required.
 
-## Rendimiento
+## Performance
 
-| Motor | Velocidad MD5 (Apple Silicon M3) |
-|-------|----------------------------------|
+| Engine | MD5 Speed (Apple Silicon M3) |
+|--------|------------------------------|
 | Python (CPU) | ~7M hash/s |
 | hashcat (GPU) | ~3.5B hash/s |
 
-## Estructura
+## Structure
 
 ```
 hash-cracker/
 ├── main.py                  # Entry point
 ├── auditor/
-│   ├── hash_bruteforce.py   # Motor Python
-│   ├── hashcat_engine.py    # Motor hashcat
+│   ├── hash_bruteforce.py   # Python engine
+│   ├── hashcat_engine.py    # hashcat engine
 │   ├── charset.py           # Charsets
-│   └── metrics.py           # Cálculos
+│   └── metrics.py           # Calculations
 ├── gui/
-│   ├── app.py               # Aplicación principal
-│   └── screens.py           # Pantallas UI
+│   ├── app.py               # Main application
+│   └── screens.py           # UI screens
 └── requirements.txt
 ```
 
-## Licencia
+## License
 
 MIT

@@ -17,12 +17,12 @@ class CrackResult:
     cancelled: bool = False
 
 
-# Variable global para el worker - evita pasar datos grandes repetidamente
+# Global variable for worker - avoids passing large data repeatedly
 _worker_data = {}
 
 
 def _init_worker(target_digest: bytes, algo: str, charset: str):
-    """Inicializa datos del worker una sola vez."""
+    """Initialize worker data once."""
     global _worker_data
 
     if algo == "md5":
@@ -43,7 +43,7 @@ def _init_worker(target_digest: bytes, algo: str, charset: str):
 
 
 def _worker_task_fast(args):
-    """Worker optimizado que procesa un rango de combinaciones."""
+    """Optimized worker that processes a range of combinations."""
     length, start_idx, end_idx = args
 
     target = _worker_data['target']
@@ -53,9 +53,9 @@ def _worker_task_fast(args):
 
     count = 0
 
-    # Pre-calcular para evitar llamadas repetidas
+    # Pre-calculate to avoid repeated calls
     for i in range(start_idx, end_idx):
-        # Conversión rápida de índice a password
+        # Fast conversion from index to password
         idx = i
         chars = []
         for _ in range(length):
@@ -81,8 +81,8 @@ def brute_force_hash_parallel(
     should_stop: Optional[Callable] = None,
 ) -> CrackResult:
     """
-    Ataque de fuerza bruta paralelo usando ProcessPoolExecutor.
-    Más robusto para cancelación que Pool.
+    Parallel brute force attack using ProcessPoolExecutor.
+    More robust for cancellation than Pool.
     """
     if num_workers is None:
         num_workers = mp.cpu_count()
@@ -91,7 +91,7 @@ def brute_force_hash_parallel(
     start_time = time.time()
     total_attempts = 0
 
-    # Chunk más grande = menos overhead
+    # Larger chunk = less overhead
     chunk_size = 100_000
 
     pool = ProcessPoolExecutor(
@@ -108,7 +108,7 @@ def brute_force_hash_parallel(
             total_combinations = len(charset) ** length
             futures = []
 
-            # Enviar tareas en chunks
+            # Send tasks in chunks
             for start_idx in range(0, total_combinations, chunk_size):
                 if should_stop and should_stop():
                     break
@@ -117,7 +117,7 @@ def brute_force_hash_parallel(
                 future = pool.submit(_worker_task_fast, (length, start_idx, end_idx))
                 futures.append(future)
 
-                # Procesar resultados completados para no acumular demasiados futures
+                # Process completed results to avoid accumulating too many futures
                 if len(futures) >= num_workers * 4:
                     done_futures = []
                     for f in futures:
@@ -142,13 +142,13 @@ def brute_force_hash_parallel(
                         except:
                             pass
 
-                    # Reportar progreso
+                    # Report progress
                     if progress_callback:
                         elapsed = time.time() - start_time
                         speed = total_attempts / elapsed if elapsed > 0 else 0
                         progress_callback(total_attempts, speed)
 
-            # Procesar futures restantes de este length
+            # Process remaining futures for this length
             for future in as_completed(futures):
                 if should_stop and should_stop():
                     break
@@ -170,14 +170,14 @@ def brute_force_hash_parallel(
                 except:
                     pass
 
-            # Progreso al final de cada length
+            # Progress at the end of each length
             if progress_callback:
                 elapsed = time.time() - start_time
                 speed = total_attempts / elapsed if elapsed > 0 else 0
                 progress_callback(total_attempts, speed)
 
     finally:
-        # Siempre cerrar el pool
+        # Always close the pool
         pool.shutdown(wait=False, cancel_futures=True)
 
     elapsed = time.time() - start_time
@@ -209,8 +209,8 @@ def brute_force_hash(
     should_stop: Optional[Callable] = None,
 ) -> CrackResult:
     """
-    Ataque de fuerza bruta single-threaded.
-    Más eficiente para espacios de búsqueda pequeños.
+    Single-threaded brute force attack.
+    More efficient for small search spaces.
     """
     if algo == "md5":
         hash_fn = hashlib.md5
@@ -219,7 +219,7 @@ def brute_force_hash(
     elif algo == "sha256":
         hash_fn = hashlib.sha256
     else:
-        raise ValueError(f"Algoritmo no soportado: {algo}")
+        raise ValueError(f"Unsupported algorithm: {algo}")
 
     target_digest = bytes.fromhex(target_hash)
     attempts = 0
@@ -241,7 +241,7 @@ def brute_force_hash(
             password = "".join(combo)
             attempts += 1
 
-            # Callback cada 10000 intentos
+            # Callback every 10000 attempts
             if progress_callback and attempts - last_callback >= 10000:
                 elapsed = time.time() - start
                 speed = attempts / elapsed if elapsed > 0 else 0

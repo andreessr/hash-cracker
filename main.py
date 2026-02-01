@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Hash Cracker - Auditor de fortaleza de contraseñas
+Hash Cracker - Password strength auditor
 
-Herramienta para probar la resistencia de contraseñas contra ataques
-de fuerza bruta utilizando múltiples cores de CPU.
+Tool to test password resistance against brute force attacks
+using multiple CPU cores.
 """
 
 import multiprocessing as mp
 
-# Necesario para multiprocessing en macOS - debe estar antes de cualquier import de Qt
+# Required for multiprocessing on macOS - must be before any Qt imports
 if __name__ == "__main__":
     mp.set_start_method('spawn', force=True)
 

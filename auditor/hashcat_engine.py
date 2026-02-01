@@ -1,5 +1,5 @@
 """
-Motor de hashcat para cracking acelerado por GPU.
+Hashcat engine for GPU-accelerated cracking.
 """
 
 import subprocess
@@ -23,14 +23,14 @@ class HashcatResult:
     cancelled: bool = False
 
 
-# Mapeo de algoritmos a modo hashcat
+# Algorithm to hashcat mode mapping
 HASH_MODES = {
     "md5": 0,
     "sha1": 100,
     "sha256": 1400,
 }
 
-# Mapeo de charset a máscara hashcat
+# Charset to hashcat mask mapping
 CHARSET_MASKS = {
     "digits": "?d",
     "lower": "?l",
@@ -41,7 +41,7 @@ CHARSET_MASKS = {
 
 
 def is_hashcat_available() -> bool:
-    """Verifica si hashcat está instalado."""
+    """Check if hashcat is installed."""
     try:
         result = subprocess.run(
             ["hashcat", "--version"],
@@ -54,7 +54,7 @@ def is_hashcat_available() -> bool:
 
 
 def get_hashcat_path() -> str:
-    """Obtiene la ruta de hashcat."""
+    """Get hashcat path."""
     try:
         result = subprocess.run(
             ["which", "hashcat"],
@@ -77,23 +77,23 @@ def crack_with_hashcat(
     should_stop: Optional[Callable] = None,
 ) -> HashcatResult:
     """
-    Ejecuta hashcat para crackear el hash.
+    Run hashcat to crack the hash.
 
     Args:
-        target_hash: Hash a crackear
-        algo: Algoritmo (md5, sha1, sha256)
-        charset_name: Nombre del charset (digits, lower, upper, alnum, all)
-        min_len: Longitud mínima
-        max_len: Longitud máxima
-        progress_callback: Callback(attempts, speed) para reportar progreso
-        should_stop: Función que retorna True si hay que parar
+        target_hash: Hash to crack
+        algo: Algorithm (md5, sha1, sha256)
+        charset_name: Charset name (digits, lower, upper, alnum, all)
+        min_len: Minimum length
+        max_len: Maximum length
+        progress_callback: Callback(attempts, speed) to report progress
+        should_stop: Function that returns True if we should stop
     """
     if algo not in HASH_MODES:
         return HashcatResult(success=False, cancelled=True)
 
     hash_mode = HASH_MODES[algo]
 
-    # Construir máscara
+    # Build mask
     if charset_name == "alnum":
         # hashcat no tiene ?h built-in, usamos custom charset
         charset_flag = ["-1", "?l?d"]
@@ -102,19 +102,19 @@ def crack_with_hashcat(
         charset_flag = []
         mask_char = CHARSET_MASKS.get(charset_name, "?a")
 
-    # Crear archivos temporales
+    # Create temporary files
     with tempfile.TemporaryDirectory() as tmpdir:
         hash_file = os.path.join(tmpdir, "hash.txt")
         pot_file = os.path.join(tmpdir, "hashcat.pot")
 
-        # Escribir hash al archivo
+        # Write hash to file
         with open(hash_file, "w") as f:
             f.write(target_hash + "\n")
 
-        # Construir máscara con longitud
+        # Build mask with length
         mask = mask_char * max_len
 
-        # Comando hashcat
+        # Hashcat command
         cmd = [
             get_hashcat_path(),
             "-m", str(hash_mode),
@@ -133,7 +133,7 @@ def crack_with_hashcat(
             mask,
         ]
 
-        # Añadir charset custom si es necesario
+        # Add custom charset if needed
         if charset_flag:
             cmd = cmd[:1] + charset_flag + cmd[1:]
 
@@ -151,7 +151,7 @@ def crack_with_hashcat(
                 bufsize=1,
             )
 
-            # Leer salida en tiempo real
+            # Read output in real time
             while True:
                 if should_stop and should_stop():
                     process.terminate()
@@ -176,14 +176,14 @@ def crack_with_hashcat(
                 if line:
                     line = line.strip()
 
-                    # Parsear línea de estado (formato machine-readable)
+                    # Parse status line (machine-readable format)
                     # STATUS\t...\tSPEED\t...\tPROGRESS\t...
                     if line.startswith("STATUS"):
                         parts = line.split("\t")
                         for i, part in enumerate(parts):
                             if part == "SPEED" and i + 1 < len(parts):
                                 try:
-                                    # Velocidad en H/s
+                                    # Speed in H/s
                                     current_speed = int(parts[i + 1])
                                 except:
                                     pass
@@ -196,14 +196,14 @@ def crack_with_hashcat(
                         if progress_callback:
                             progress_callback(total_attempts, current_speed)
 
-                    # Buscar contraseña crackeada
-                    # Formato: hash:password
+                    # Look for cracked password
+                    # Format: hash:password
                     elif ":" in line and target_hash.lower() in line.lower():
                         parts = line.split(":")
                         if len(parts) >= 2:
                             found_password = parts[-1]
 
-            # Verificar si se encontró la contraseña en el potfile
+            # Check if password was found in potfile
             if not found_password and os.path.exists(pot_file):
                 with open(pot_file, "r") as f:
                     for line in f:
@@ -244,8 +244,8 @@ def crack_with_hashcat(
 
 def benchmark_hashcat() -> dict:
     """
-    Ejecuta un benchmark rápido de hashcat.
-    Retorna velocidades estimadas para cada algoritmo.
+    Run a quick hashcat benchmark.
+    Returns estimated speeds for each algorithm.
     """
     speeds = {}
 
@@ -258,7 +258,7 @@ def benchmark_hashcat() -> dict:
                 timeout=30
             )
 
-            # Parsear velocidad del benchmark
+            # Parse benchmark speed
             for line in result.stdout.split("\n"):
                 if "SPEED" in line:
                     parts = line.split("\t")

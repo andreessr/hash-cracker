@@ -9,7 +9,7 @@ import multiprocessing as mp
 from collections import deque
 
 
-# ================= ESTILOS GLOBALES =================
+# ================= GLOBAL STYLES =================
 
 STYLE_DARK = """
 QWidget {
@@ -118,10 +118,10 @@ QProgressBar::chunk {
 """
 
 
-# ================= COMPONENTES CUSTOM =================
+# ================= CUSTOM COMPONENTS =================
 
 class StatCard(QFrame):
-    """Tarjeta de estadística individual."""
+    """Individual stat card."""
 
     def __init__(self, title: str, value: str = "0", unit: str = ""):
         super().__init__()
@@ -163,7 +163,7 @@ class StatCard(QFrame):
 
 
 class SpeedGraph(QWidget):
-    """Gráfico de velocidad en tiempo real."""
+    """Real-time speed graph."""
 
     def __init__(self):
         super().__init__()
@@ -193,19 +193,19 @@ class SpeedGraph(QWidget):
         h = self.height()
         padding = 10
 
-        # Fondo con gradiente
+        # Gradient background
         gradient = QLinearGradient(0, h, 0, 0)
         gradient.setColorAt(0, QColor("#1a1d2e"))
         gradient.setColorAt(1, QColor("#1e2233"))
         painter.fillRect(self.rect(), gradient)
 
-        # Líneas de grid
+        # Grid lines
         painter.setPen(QPen(QColor("#2d3348"), 1))
         for i in range(4):
             y = padding + (h - 2 * padding) * i / 3
             painter.drawLine(padding, int(y), w - padding, int(y))
 
-        # Área bajo la curva
+        # Area under the curve
         if len(self.data) >= 2:
             from PySide6.QtGui import QPainterPath, QBrush
 
@@ -224,17 +224,17 @@ class SpeedGraph(QWidget):
                 else:
                     path.lineTo(x, y)
 
-            # Cerrar por abajo
+            # Close from below
             path.lineTo(padding + (len(points) - 1) * step, h - padding)
             path.closeSubpath()
 
-            # Gradiente para el área
+            # Gradient for the area
             area_gradient = QLinearGradient(0, 0, 0, h)
             area_gradient.setColorAt(0, QColor(108, 92, 231, 80))
             area_gradient.setColorAt(1, QColor(108, 92, 231, 10))
             painter.fillPath(path, QBrush(area_gradient))
 
-            # Línea principal
+            # Main line
             pen = QPen(QColor("#6c5ce7"), 2)
             pen.setCapStyle(Qt.RoundCap)
             pen.setJoinStyle(Qt.RoundJoin)
@@ -253,7 +253,7 @@ class SpeedGraph(QWidget):
 
 
 class AnimatedProgressBar(QProgressBar):
-    """Barra de progreso con animación suave."""
+    """Smooth animated progress bar."""
 
     def __init__(self):
         super().__init__()
@@ -269,7 +269,7 @@ class AnimatedProgressBar(QProgressBar):
         self._animation.start()
 
 
-# ================= PANTALLAS =================
+# ================= SCREENS =================
 
 class PasswordScreen(QWidget):
     password_entered = Signal(str, str, str)  # password, algo, engine
@@ -285,7 +285,7 @@ class PasswordScreen(QWidget):
 
         layout.addStretch(2)
 
-        # Título
+        # Title
         title = QLabel("Hash Cracker")
         title.setAlignment(Qt.AlignCenter)
         title.setStyleSheet("font-size: 42px; font-weight: 700; color: #ffffff;")
@@ -293,13 +293,13 @@ class PasswordScreen(QWidget):
 
         layout.addSpacing(50)
 
-        # Password con botón ojo
+        # Password with eye button
         pwd_row = QHBoxLayout()
         pwd_row.setSpacing(12)
 
         self.entry = QLineEdit()
         self.entry.setEchoMode(QLineEdit.Password)
-        self.entry.setPlaceholderText("Contraseña...")
+        self.entry.setPlaceholderText("Password...")
         self.entry.setFixedHeight(52)
         self.entry.setStyleSheet("""
             QLineEdit {
@@ -335,7 +335,7 @@ class PasswordScreen(QWidget):
         layout.addLayout(pwd_row)
         layout.addSpacing(16)
 
-        # Opciones en una fila
+        # Options in a row
         options_row = QHBoxLayout()
         options_row.setSpacing(12)
 
@@ -345,7 +345,7 @@ class PasswordScreen(QWidget):
         options_row.addWidget(self.algo_combo, 1)
 
         self.charset_combo = QComboBox()
-        self.charset_combo.addItems(["Todos", "Alfanumérico", "Minúsculas", "Números"])
+        self.charset_combo.addItems(["All", "Alphanumeric", "Lowercase", "Digits"])
         self.charset_combo.setFixedHeight(48)
         options_row.addWidget(self.charset_combo, 2)
 
@@ -361,8 +361,8 @@ class PasswordScreen(QWidget):
         layout.addLayout(options_row)
         layout.addSpacing(24)
 
-        # Botón
-        self.button = QPushButton("Crackear")
+        # Button
+        self.button = QPushButton("Crack")
         self.button.setFixedHeight(56)
         self.button.setCursor(Qt.PointingHandCursor)
         self.button.setStyleSheet("""
@@ -382,7 +382,7 @@ class PasswordScreen(QWidget):
 
         layout.addStretch(3)
 
-        # Enter para enviar
+        # Enter to submit
         self.entry.returnPressed.connect(self.on_accept)
 
     def _toggle_password_visibility(self):
@@ -417,7 +417,7 @@ class HashScreen(QWidget):
         layout.setSpacing(30)
 
         # Header
-        title = QLabel("Hash Generado")
+        title = QLabel("Generated Hash")
         title.setAlignment(Qt.AlignCenter)
         title.setStyleSheet("font-size: 32px; font-weight: 700;")
         layout.addWidget(title)
@@ -463,13 +463,13 @@ class HashScreen(QWidget):
         btns = QHBoxLayout()
         btns.setSpacing(16)
 
-        copy_btn = QPushButton("Copiar Hash")
+        copy_btn = QPushButton("Copy Hash")
         copy_btn.setObjectName("secondaryBtn")
         copy_btn.setCursor(Qt.PointingHandCursor)
         copy_btn.clicked.connect(self.on_copy)
         btns.addWidget(copy_btn)
 
-        crack_btn = QPushButton("Comenzar Cracking")
+        crack_btn = QPushButton("Start Cracking")
         crack_btn.setCursor(Qt.PointingHandCursor)
         crack_btn.clicked.connect(self.on_crack)
         btns.addWidget(crack_btn)
@@ -511,7 +511,7 @@ class ProgressScreen(QWidget):
 
         header_layout.addStretch()
 
-        self.cancel_btn = QPushButton("Cancelar")
+        self.cancel_btn = QPushButton("Cancel")
         self.cancel_btn.setObjectName("dangerBtn")
         self.cancel_btn.setFixedSize(100, 36)
         self.cancel_btn.setCursor(Qt.PointingHandCursor)
@@ -520,7 +520,7 @@ class ProgressScreen(QWidget):
         layout.addLayout(header_layout)
 
         # Status label
-        self.status_label = QLabel("Iniciando...")
+        self.status_label = QLabel("Starting...")
         self.status_label.setAlignment(Qt.AlignCenter)
         self.status_label.setStyleSheet("color: #6c5ce7; font-size: 14px; font-weight: 500;")
         layout.addWidget(self.status_label)
@@ -540,10 +540,10 @@ class ProgressScreen(QWidget):
         stats_grid = QHBoxLayout()
         stats_grid.setSpacing(12)
 
-        self.speed_card = StatCard("Velocidad", "0", "hash/s")
+        self.speed_card = StatCard("Speed", "0", "hash/s")
         stats_grid.addWidget(self.speed_card)
 
-        self.eta_card = StatCard("Tiempo restante", "---")
+        self.eta_card = StatCard("Time left", "---")
         stats_grid.addWidget(self.eta_card)
 
         layout.addLayout(stats_grid)
@@ -648,7 +648,7 @@ class ProgressScreen(QWidget):
     def reset(self):
         self.progress.setValue(0)
         self.percent_label.setText("0%")
-        self.status_label.setText("Iniciando...")
+        self.status_label.setText("Starting...")
         self.status_label.setStyleSheet("color: #6c5ce7; font-size: 15px; font-weight: 500;")
         self.speed_card.set_value("0")
         self.eta_card.set_value("---")
@@ -666,7 +666,7 @@ class ProgressScreen(QWidget):
         self.last_speed = speed
 
         # Actualizar status con info útil
-        self.status_label.setText(f"Probando combinaciones... {self._format_number(attempts)} intentos")
+        self.status_label.setText(f"Testing combinations... {self._format_number(attempts)} attempts")
 
     def finish(self, result, elapsed: float):
         self.graph_timer.stop()
@@ -676,36 +676,36 @@ class ProgressScreen(QWidget):
         if result.success:
             self.progress.setValue(100)
             self.percent_label.setText("100%")
-            self.status_label.setText("¡Encontrada!")
+            self.status_label.setText("Found!")
             self.status_label.setStyleSheet("color: #00cec9; font-size: 14px; font-weight: 500;")
             self.result_icon.setText("✓")
             self.result_icon.setStyleSheet("font-size: 28px; color: #00cec9;")
-            self.result_title.setText("Contraseña encontrada")
+            self.result_title.setText("Password found")
             self.result_title.setStyleSheet("font-size: 18px; font-weight: 600; color: #00cec9;")
             self.result_password.setText(result.password)
             self.result_password.setVisible(True)
         elif getattr(result, 'cancelled', False):
-            self.status_label.setText("Cancelado")
+            self.status_label.setText("Cancelled")
             self.status_label.setStyleSheet("color: #f39c12; font-size: 14px; font-weight: 500;")
             self.result_icon.setText("⏹")
             self.result_icon.setStyleSheet("font-size: 28px; color: #f39c12;")
-            self.result_title.setText("Proceso cancelado")
+            self.result_title.setText("Process cancelled")
             self.result_title.setStyleSheet("font-size: 18px; font-weight: 600; color: #f39c12;")
             self.result_password.setVisible(False)
         else:
             self.progress.setValue(100)
             self.percent_label.setText("100%")
-            self.status_label.setText("Completado")
+            self.status_label.setText("Completed")
             self.status_label.setStyleSheet("color: #e74c3c; font-size: 14px; font-weight: 500;")
             self.result_icon.setText("✗")
             self.result_icon.setStyleSheet("font-size: 28px; color: #e74c3c;")
-            self.result_title.setText("No encontrada")
+            self.result_title.setText("Not found")
             self.result_title.setStyleSheet("font-size: 18px; font-weight: 600; color: #e74c3c;")
             self.result_password.setVisible(False)
 
         avg_speed = result.attempts / elapsed if elapsed > 0 else 0
         self.result_stats.setText(
-            f"{self._format_number(result.attempts)} intentos  •  "
+            f"{self._format_number(result.attempts)} attempts  •  "
             f"{elapsed:.2f}s  •  "
             f"{self._format_number(int(avg_speed))} hash/s"
         )

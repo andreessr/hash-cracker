@@ -1,6 +1,6 @@
 import string
 
-# Conjuntos de caracteres soportados
+# Supported character sets
 CHARSETS = {
     "digits": string.digits,                          # 0123456789
     "lower": string.ascii_lowercase,                   # abcdefghijklmnopqrstuvwxyz
@@ -12,16 +12,16 @@ CHARSETS = {
 
 def get_charset(name: str) -> str:
     """
-    Devuelve el charset correspondiente al nombre indicado.
+    Returns the charset corresponding to the given name.
 
-    :param name: nombre del charset (digits, lower, upper, alnum, all)
-    :return: string con los caracteres permitidos
-    :raises ValueError: si el charset no existe
+    :param name: charset name (digits, lower, upper, alnum, all)
+    :return: string with allowed characters
+    :raises ValueError: if charset does not exist
     """
     if name not in CHARSETS:
         raise ValueError(
-            f"Charset '{name}' no soportado. "
-            f"Disponibles: {', '.join(CHARSETS.keys())}"
+            f"Charset '{name}' not supported. "
+            f"Available: {', '.join(CHARSETS.keys())}"
         )
 
     return CHARSETS[name]

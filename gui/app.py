@@ -15,7 +15,7 @@ from .screens import PasswordScreen, ProgressScreen
 
 
 class CrackWorker(QObject):
-    """Worker que ejecuta el cracking en un hilo separado."""
+    """Worker that runs cracking in a separate thread."""
     progress = Signal(int, object, object, int)  # percent, attempts (big), speed (big), eta
     finished = Signal(object, float)  # result, elapsed
 
@@ -123,10 +123,10 @@ class App(QMainWindow):
             }
         """)
 
-        # Detectar hashcat
+        # Detect hashcat
         self.hashcat_available = is_hashcat_available()
 
-        # Estado
+        # State
         self.algo = "md5"
         self.charset_name = "all"
         self.min_len = 1
@@ -139,7 +139,7 @@ class App(QMainWindow):
         self.stack = QStackedWidget()
         self.setCentralWidget(self.stack)
 
-        # Screens (solo 2: entrada y progreso)
+        # Screens (only 2: input and progress)
         self.password_screen = PasswordScreen(hashcat_available=self.hashcat_available)
         self.progress_screen = ProgressScreen()
 
@@ -150,7 +150,7 @@ class App(QMainWindow):
         self.worker = None
         self.worker_thread = None
 
-        # Señales
+        # Signals
         self.password_screen.password_entered.connect(self.on_password_entered)
         self.progress_screen.cancel_btn.clicked.connect(self.on_cancel)
 
@@ -172,7 +172,7 @@ class App(QMainWindow):
         self.charset_name = self.password_screen._get_charset_name()
         self.engine = engine
 
-        # Generar hash
+        # Generate hash
         if algo == "md5":
             self.current_hash = hashlib.md5(password.encode()).hexdigest()
         elif algo == "sha1":
@@ -180,7 +180,7 @@ class App(QMainWindow):
         elif algo == "sha256":
             self.current_hash = hashlib.sha256(password.encode()).hexdigest()
 
-        # Ir directo a crackear
+        # Go directly to cracking
         self._start_cracking()
 
     def _start_cracking(self):
@@ -191,7 +191,7 @@ class App(QMainWindow):
         charset = get_charset(self.charset_name)
         total = search_space_size(len(charset), self.min_len, self.max_len)
 
-        # Crear worker y thread
+        # Create worker and thread
         self.worker = CrackWorker()
         self.worker.target_hash = self.current_hash
         self.worker.algo = self.algo

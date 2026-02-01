@@ -11,17 +11,17 @@ def brute_force_zip(
     progress_callback=None
 ) -> dict:
     """
-    Fuerza bruta de contraseña ZIP.
+    Brute force ZIP password.
 
-    :param zip_path: Ruta al archivo ZIP
-    :param charset: Charset a utilizar
-    :param min_len: Longitud mínima
-    :param max_len: Longitud máxima
-    :param progress_callback: Función opcional que recibe attempts (int)
-    :return: Diccionario con el resultado
+    :param zip_path: Path to the ZIP file
+    :param charset: Charset to use
+    :param min_len: Minimum length
+    :param max_len: Maximum length
+    :param progress_callback: Optional function that receives attempts (int)
+    :return: Dictionary with the result
     """
     if min_len <= 0 or max_len < min_len:
-        raise ValueError("Longitudes de contraseña inválidas")
+        raise ValueError("Invalid password lengths")
 
     attempts = 0
     start_time = time.time()
@@ -30,9 +30,9 @@ def brute_force_zip(
         zip_file = zipfile.ZipFile(zip_path)
         test_file = zip_file.namelist()[0]
     except zipfile.BadZipFile:
-        raise ValueError("El archivo proporcionado no es un ZIP válido")
+        raise ValueError("The provided file is not a valid ZIP")
     except IndexError:
-        raise ValueError("El ZIP no contiene archivos")
+        raise ValueError("The ZIP contains no files")
 
     for length in range(min_len, max_len + 1):
         for combination in itertools.product(charset, repeat=length):
